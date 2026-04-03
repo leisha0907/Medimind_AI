@@ -1,0 +1,52 @@
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+generator client {
+  provider             = "prisma-client-py"
+  interface            = "asyncio"
+  recursive_type_depth = 5
+}
+
+model User {
+  id        String   @id @default(uuid())
+  email     String   @unique
+  password  String
+  name      String
+  role      String   @default("doctor")
+  createdAt DateTime @default(now())
+}
+
+model Patient {
+  id        String   @id @default(uuid())
+  name      String
+  age       Int
+  room      String
+  status    String   @default("normal") // normal, warning, critical
+  createdAt DateTime @default(now())
+
+  appointments Appointment[]
+  vitals       VitalLog[]
+}
+
+model Appointment {
+  id        String   @id @default(uuid())
+  patientId String
+  details   String
+  time      DateTime
+  createdAt DateTime @default(now())
+
+  patient Patient @relation(fields: [patientId], references: [id])
+}
+
+model VitalLog {
+  id         String   @id @default(uuid())
+  patientId  String
+  heartRate  Float
+  spO2       Float
+  systolicBP Float
+  loggedAt   DateTime @default(now())
+
+  patient Patient @relation(fields: [patientId], references: [id])
+}
