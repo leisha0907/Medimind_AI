@@ -97,6 +97,23 @@ async def create_appointment(data: AppointmentCreate):
     return appt
 
 
+class ChatQuery(BaseModel):
+    query: str
+
+@app.post("/api/chat")
+async def ai_triage_chat(data: ChatQuery):
+    query_lower = data.query.lower()
+    reply = "I'm analyzing the telemetry data now. "
+    
+    if "liam" in query_lower:
+        reply += "Liam Henderson's heart rate has been elevated. I recommend immediate rounds."
+    elif "emma" in query_lower:
+        reply += "Emma Wong is stable in Cardiac. Her vitals are within normal range."
+    else:
+        reply += "Based on current hospital heuristics, 3 patients require attention today. May I assist you with specific telemetry?"
+        
+    return {"reply": reply}
+
 # WebSocket Connection Manager
 class ConnectionManager:
     def __init__(self):

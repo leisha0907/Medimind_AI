@@ -3,11 +3,14 @@ import { motion, useMotionValue, useTransform, useSpring } from 'framer-motion';
 import { Sidebar } from './components/Sidebar';
 import { Dashboard } from './components/Dashboard';
 import { LoginModal } from './components/LoginModal';
+import { Omnibar } from './components/Omnibar';
+import { CopilotWidget } from './components/CopilotWidget';
 
 function App() {
   const [isDark, setIsDark] = useState(true);
-  const [token, setToken] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem('ag_auth_token'));
   const [wsMessage, setWsMessage] = useState<any>(null);
+  const [isBookingOpen, setIsBookingOpen] = useState(false);
 
   useEffect(() => {
     if (!token) return;
@@ -42,6 +45,16 @@ function App() {
     mouseY.set(0);
   };
 
+  // Persistent handler
+  const handleSetToken = (newToken: string | null) => {
+    if (newToken) {
+      localStorage.setItem('ag_auth_token', newToken);
+    } else {
+      localStorage.removeItem('ag_auth_token');
+    }
+    setToken(newToken);
+  };
+
   return (
     <div 
       className={`min-h-screen w-full relative overflow-hidden transition-colors duration-1000 flex ${isDark ? 'bg-mesh-dark animate-mesh' : 'bg-mesh-light animate-mesh'}`}
@@ -49,7 +62,7 @@ function App() {
       onMouseLeave={handleMouseLeave}
       style={{ perspective: '1200px' }}
     >
-      {!token && <LoginModal onLogin={setToken} />}
+      {!token && <LoginModal onLogin={handleSetToken} />}
       
       <Sidebar isDark={isDark} toggleTheme={() => setIsDark(!isDark)} />
       
@@ -61,8 +74,11 @@ function App() {
           transformStyle: 'preserve-3d'
         }}
       >
-        <Dashboard isDark={isDark} token={token} />
+        <Dashboard isDark={isDark} token={token} isBookingOpen={isBookingOpen} setIsBookingOpen={setIsBookingOpen} />
       </motion.div>
+
+      <Omnibar isDark={isDark} toggleTheme={() => setIsDark(!isDark)} openBooking={() => setIsBookingOpen(true)} />
+      <CopilotWidget isDark={isDark} token={token} />
     </div>
   );
 }

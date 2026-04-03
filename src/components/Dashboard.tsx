@@ -1,11 +1,16 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { VitalOrb } from './VitalOrb';
-import { ShieldAlert, ChevronRight, Plus } from 'lucide-react';
+import { ShieldAlert, ChevronRight, Plus, HeartPulse } from 'lucide-react';
 import { BookingModal } from './BookingModal';
+import { ECGChart } from './ECGChart';
 
-export const Dashboard: React.FC<{ isDark: boolean; token: string | null }> = ({ isDark, token }) => {
-  const [isBookingOpen, setIsBookingOpen] = useState(false);
+export const Dashboard: React.FC<{ 
+  isDark: boolean; 
+  token: string | null;
+  isBookingOpen: boolean;
+  setIsBookingOpen: (open: boolean) => void;
+}> = ({ isDark, token, isBookingOpen, setIsBookingOpen }) => {
 
   return (
     <div className="flex-1 ml-32 p-8 pt-10 h-full overflow-y-auto overflow-x-hidden">
@@ -44,6 +49,20 @@ export const Dashboard: React.FC<{ isDark: boolean; token: string | null }> = ({
           </div>
         </motion.div>
       </header>
+
+      {/* Live ECG Telemetry Panel */}
+      <motion.div 
+        className="mb-8"
+        initial={{ y: 20, opacity: 0 }}
+        animate={{ y: 0, opacity: 1 }}
+        transition={{ delay: 0.3 }}
+      >
+        <div className="flex items-center gap-2 mb-4">
+          <HeartPulse className={isDark ? "text-blue-400" : "text-blue-600"} size={20} />
+          <h3 className={`font-bold tracking-wider uppercase text-sm ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Live Telemetry Feed</h3>
+        </div>
+        <ECGChart isDark={isDark} />
+      </motion.div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* Main highlight card - Patient Status */}
